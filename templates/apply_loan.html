@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="page-container">
+<div class="header-section">
+<h1 class="page-title">Apply for Loan</h1>
+<p class="page-subtitle">
+Estimated instalments over 24 months at {{rate}}% annual interest.
+</p>
+</div>
+<div class="form-card">
+<div class="loan-info">
+<div class="max-loan-label">
+Maximum loan amount
+</div>
+<div class="max-loan-value">
+{{ max_loan|pkr }}
+</div>
+</div>
+<form method="POST" action="/apply_loan">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-field">
+<label for="amount" class="field-label">
+Loan amount (PKR)
+</label>
+<div class="input-wrapper">
+<input
+type="number"
+id="amount"
+name="amount"
+placeholder="Enter loan amount"
+min="1" max="{{max_loan}}" data-rate="{{rate}}" data-months="24"
+required
+autocomplete="off"
+>
+</div>
+</div>
+<div class="emi-box">
+<div class="emi-row">
+<span>Monthly instalment</span>
+<b id="emi">PKR 0.00</b>
+</div>
+<div class="emi-row">
+<span>Total Interest</span>
+<b id="interest">PKR 0.00</b>
+</div>
+<div class="emi-row">
+<span>Total Payable</span>
+<b id="total">PKR 0.00</b>
+</div>
+</div>
+<button type="submit" class="btn submit-btn">
+Apply for Loan
+</button>
+</form>
+<div class="back-section">
+<a href="/dashboard" class="back-btn">
+Back to Dashboard
+</a>
+</div>
+</div>
+</div>
+{% endblock %}

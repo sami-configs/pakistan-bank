@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<h2 class="title">Bank Statistics Dashboard</h2>
+<div class="stats">
+<div class="card">
+{{icon('users-round')}}
+<h3>Total Accounts</h3>
+<p>{{total_accounts}}</p>
+</div>
+<div class="card">
+{{icon('wallet')}}
+<h3>Total Bank Balance</h3>
+<p>{{ total_money|pkr }}</p>
+</div>
+<div class="card">
+{{icon('landmark')}}
+<h3>Total Loans Approved</h3>
+<p>{{total_loans}}</p>
+</div>
+</div>
+<a href="/admin_dashboard" class="back-btn">← Back to Dashboard</a>
+{% endblock %}

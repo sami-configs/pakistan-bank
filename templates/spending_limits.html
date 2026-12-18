@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block head %}<meta name="csrf-token" content="{{csrf_token()}}">{% endblock %}
+{% block content %}
+{{ flashes() }}
+<div id="toast" role="status" class="toast"></div>
+<section class="panel narrow">
+  <div class="eyebrow">{{variant|local_card or "Debit card"}}</div>
+  <h1>Spending limits</h1>
+  <p>Current daily POS limit <strong>{{ (pos_limit or 0)|pkr(0) }}</strong></p>
+  <p>Set the daily limit for in-store and online purchases. ATM withdrawals are separate.</p>
+  <label for="limitInput">New daily limit (PKR)</label>
+  <input type="number" id="limitInput" value="{{pos_limit or 0}}" min="0" max="{{max_limit or 0}}" oninput="updateFromInput(this.value)">
+  <input type="range" aria-label="Daily limit" id="limitSlider" min="0" step="500" max="{{max_limit or 0}}" value="{{pos_limit or 0}}" oninput="updateSlider(this.value)">
+  <span id="utilizationPct"></span> of {{ (max_limit or 0)|pkr(0) }} maximum
+  <div class="progress-bar"><div id="utilizationBar"></div></div>
+  {% for preset in [0,5000,10000,25000,50000,max_limit] | unique %}
+    {% if preset <= max_limit %}
+    <button class="btn small outline preset-btn" onclick="quickSet({{preset}})">{{ (preset)|pkr(0) }}</button>
+    {% endif %}
+  {% endfor %}
+  <div id="zeroWarning" class="hidden warning">A limit of PKR 0 disables POS and online transactions.</div>
+  <button onclick="saveLimit()" class="btn submit-btn" id="saveBtn">Save new limit</button>
+  <a class="back-btn" href="/view_card">Back to card management</a>
+</section>
+<script>
+const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+const maxLimit  = {{ max_limit or 0 }};
+
+// ── Slider sync ────────────────────────────────────────────
+function updateSlider(val) {
+    val = Math.min(Math.max(0, Number(val)), maxLimit);
+    document.getElementById("limitInput").value = val;
+    updateSliderFill(val);
+    updateUtilization(val);
+    toggleZeroWarning(val);
+    highlightPreset(val);
+}
+
+function updateFromInput(val) {
+    val = Math.min(Math.max(0, Number(val)), maxLimit);
+    document.getElementById("limitSlider").value = val;
+    updateSliderFill(val);
+    updateUtilization(val);
+    toggleZeroWarning(val);
+    highlightPreset(val);
+}
+
+function updateSliderFill(val) {
+    const pct = maxLimit > 0 ? (val / maxLimit) * 100 : 0;
+    document.getElementById("limitSlider").style.background =
+        `linear-gradient(to right, #075942 ${pct}%, #e0ece7 ${pct}%)`;
+}
+
+function updateUtilization(val) {
+    const pct = maxLimit > 0 ? Math.min((val / maxLimit) * 100, 100) : 0;
+    document.getElementById("utilizationBar").style.width = pct + "%";
+    document.getElementById("utilizationPct").textContent = Math.round(pct) + "%";
+}
+
+function toggleZeroWarning(val) {
+    const w = document.getElementById("zeroWarning");
+    if (Number(val) === 0) w.classList.remove("hidden");
+    else w.classList.add("hidden");
+}
+
+function quickSet(val) {
+    document.getElementById("limitSlider").value = val;
+    document.getElementById("limitInput").value  = val;
+    updateSliderFill(val);
+    updateUtilization(val);
+    toggleZeroWarning(val);
+    highlightPreset(val);
+}
+
+function highlightPreset(val) {
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+        const btnVal = parseInt(btn.getAttribute("onclick").match(/\d+/)[0]);
+        btn.setAttribute('aria-pressed',String(btnVal === Number(val)));
+    });
+}
+
+// ── Save ───────────────────────────────────────────────────
+function saveLimit() {
+    const limit = Number(document.getElementById("limitInput").value);
+
+    if (isNaN(limit) || limit < 0) {
+        showToast("Please enter a valid limit", true);
+        return;
+    }
+    if (limit > maxLimit) {
+        showToast(`Limit cannot exceed PKR ${maxLimit.toLocaleString("en-PK")}`, true);
+        return;
+    }
+
+    const btn = document.getElementById("saveBtn");
+    btn.disabled = true;
+    btn.innerHTML = 'Saving...';
+
+    fetch("/update_pos_limit_direct", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": csrfToken
+        },
+        body: new URLSearchParams({ limit: limit }).toString()
+    })
+    .then(res => {
+        if (res.redirected) { window.location.href = res.url; return; }
+        return res.json();
+    })
+    .then(data => {
+        if (!data) return;
+        if (data.success) {
+            showToast("✅ Spending limit updated successfully!");
+            btn.innerHTML = 'Saved!';
+            btn.style.background = "linear-gradient(135deg, #16a34a, #15803d)";
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = 'Save New Limit';
+                btn.style.background = "";
+            }, 2500);
+        } else {
+            showToast(data.error || "Failed to update limit", true);
+            btn.disabled = false;
+            btn.innerHTML = 'Save New Limit';
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showToast("Network error. Please try again.", true);
+        btn.disabled = false;
+        btn.innerHTML = 'Save New Limit';
+    });
+}
+
+// ── Toast ──────────────────────────────────────────────────
+function showToast(msg, isError = false) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.borderColor = isError ? "#ef4444" : "#075942";
+    t.style.background  = isError ? "#450a0a"  : "#1e293b";
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// Init highlight on load
+document.addEventListener("DOMContentLoaded", () => {
+    updateSlider({{ pos_limit or 0 }});
+});
+</script>
+
+{% endblock %}

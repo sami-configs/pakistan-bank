@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="page-container">
+<div class="header-section">
+<h1 class="page-title">Deposit Funds</h1>
+<p class="page-subtitle">Add money to your account securely</p>
+</div>
+<div class="form-card">
+<form method="POST" action="/deposit" id="depositForm">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-field">
+<label for="amount" class="field-label">Amount (PKR)</label>
+<div class="input-wrapper">
+<input
+type="number"
+id="amount"
+name="amount"
+placeholder="Enter amount"
+min="1"
+max="100000"
+required
+>
+</div>
+<small class="input-hint">
+Min PKR 1 • Max PKR 100,000 per transaction
+</small>
+<div id="amount-error" class="amount-error"></div>
+<div id="amount-words" class="amount-words"></div>
+</div>
+<button class="btn submit-btn">
+Deposit Now
+</button>
+</form>
+<div class="back-section">
+<a href="/dashboard" class="back-btn">
+Back to Dashboard
+</a>
+</div>
+</div>
+</div>
+{% endblock %}

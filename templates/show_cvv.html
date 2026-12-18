@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+  <div class="eyebrow">Debit card</div>
+  <h1>View CVV</h1>
+  <p>Your code stays visible for ten seconds. Keep it private.</p>
+  <div id="code" class="admin-no" style="user-select:none">•••</div>
+  <button id="reveal" class="btn">{{icon('eye')}} Reveal CVV</button>
+  <p><a href="/dashboard">Back to dashboard</a></p>
+</section>
+<script>
+  const code = document.querySelector('#code');
+  const reveal = document.querySelector('#reveal');
+  let timeout;
+  function hide() {
+    clearTimeout(timeout);
+    code.textContent = '•••';
+    reveal.disabled = false;
+  }
+  reveal.onclick = () => {
+    code.textContent = {{cvv|tojson}};
+    reveal.disabled = true;
+    timeout = setTimeout(hide, 10000);
+  };
+  code.oncontextmenu = code.oncopy = event => event.preventDefault();
+  document.addEventListener('visibilitychange', hide);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+</script>
+{% endblock %}

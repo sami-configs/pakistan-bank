@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Personal banking{% endblock %}
+{% block content %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<div class="wrap alert alert-{{category}}" role="alert">{{message}}</div>
+{% endfor %}
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="eyebrow">Pak Bank · Educational simulation</div>
+      <h1>Banking for<br><em>Pakistan.</em></h1>
+      <p>Manage your accounts, send money in PKR and apply for loans, all in one place.</p>
+      <div class="actions">
+        {% if dashboard_path %}
+          <a class="btn" href="{{dashboard_path}}">Go to dashboard {{icon('arrow-right')}}</a>
+        {% else %}
+          <a class="btn" href="/user_login">User login {{icon('arrow-right')}}</a>
+          <a class="btn outline" href="/create_account">{{icon('plus')}} Open account</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <img class="illustration" src="/static/lahore.png" alt="" fetchpriority="high">
+</section>
+<section class="wrap services" id="services">
+  <div class="section-head">
+    <h2>Banking services</h2>
+    <button class="bare more" aria-expanded="false" aria-controls="more-services">View all services {{icon('arrow-right')}}</button>
+  </div>
+  {% set services = [
+    ('Accounts', 'wallet', 'Choose a savings or current account. Have your contact details, date of birth and nominee information ready before you start.', '/create_account', 'Open account'),
+    ('Money transfers', 'arrow-left-right', 'Send money to another Pak Bank account. Check the recipient’s name and amount before confirming the transfer with your MPIN.', '/transfer', 'Transfer money'),
+    ('Debit cards', 'credit-card', 'Request a PayPak or Visa debit card from your dashboard. Once approved, you can view card details, change your PIN and manage spending limits.', '/dashboard#debit', 'Manage card'),
+    ('Loans', 'hand-coins', 'Submit a loan request from your dashboard. You can check the decision under Loan status after the administrator reviews it.', '/apply_loan', 'Apply for a loan'),
+    ('Deposits', 'arrow-down-left', 'Add funds to your account and see the updated balance on your dashboard.', '/deposit','Deposit funds'),
+    ('Withdrawals', 'arrow-up-right', 'Enter the amount you want to withdraw and confirm with your MPIN.', '/withdraw','Withdraw funds'),
+    ('Passbook', 'book-open', 'Find your account details, nominee information and current balance in your digital passbook.', '/passbook','View passbook'),
+    ('Mini statement', 'receipt-text', 'Review recent activity on your account, including deposits and withdrawals.', '/mini_statement','View statement')
+  ] %}
+  {% for row in services|batch(4) %}
+    <div class="tiles" {% if not loop.first %}id="more-services" hidden{% endif %}>
+      {% for name, symbol, description, path, action in row %}
+        <button class="tile" aria-haspopup="dialog" data-open="{{symbol}}">
+          <span class="badge">{{icon(symbol)}}</span>{{name}}{{icon('arrow-up-right')}}
+        </button>
+        <dialog id="{{symbol}}" aria-labelledby="{{symbol}}-name">
+          <form method="dialog"><button class="bare" aria-label="Close">{{icon('x')}}</button></form>
+          <span class="badge">{{icon(symbol)}}</span>
+          <h2 id="{{symbol}}-name">{{name}}</h2>
+          <p>{{description}}</p>
+          {% if path=='/create_account' or 'account' in session %}
+            <a class="btn" href="{{path}}">{{action}} {{icon('arrow-right')}}</a>
+          {% else %}
+            <a class="btn" href="/user_login?service={{symbol}}">User login {{icon('arrow-right')}}</a>
+          {% endif %}
+        </dialog>
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

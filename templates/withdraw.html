@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="page-container">
+    <div class="header-section">
+        <h1 class="page-title">Withdraw Money</h1>
+        <p class="page-subtitle">
+            Securely withdraw cash from your account
+        </p>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" class="withdraw-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-field">
+                <label for="amount" class="field-label">Withdraw Amount (PKR)</label>
+                <div class="input-wrapper">
+                    <input
+                        type="number"
+                        id="amount"
+                        name="amount"
+                        placeholder="Enter amount to withdraw"
+                        min="1"
+                        step="1" max="{{max_withdraw}}"
+                        required
+                        autocomplete="off"
+                    >
+                </div>
+                <small>Maximum {{max_withdraw|pkr(0)}} per withdrawal</small>
+                <div id="amount-in-words" class="amount-in-words"></div>
+            </div>
+
+            <div class="form-field">
+                <label for="mpin" class="field-label">MPIN</label>
+                <div class="input-wrapper password-wrapper">
+                    <input id="mpin"
+                        type="password"
+                        name="mpin"
+                        placeholder="Enter your MPIN"
+                        required
+                        autocomplete="off"
+                    >
+                    <button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+                </div>
+            </div>
+            <button type="submit" class="btn submit-btn">
+                Withdraw Now
+            </button>
+        </form>
+        <div class="back-section">
+            <a href="/dashboard" class="back-btn">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

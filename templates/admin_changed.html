@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="panel narrow">
+  <div class="success-icon">{{icon("circle-check")}}</div>
+  <h1>Admin Updated Successfully</h1>
+  <p class="subtitle">
+    Your administrator credentials have been updated.<br>
+    Keep your new Admin No safe.
+  </p>
+  <div class="admin-code-box">
+    <div class="admin-label">New Admin Number</div>
+    <div class="admin-value">{{ admin_no }}</div>
+    <button class="btn small copy-btn" onclick="copyAdminNo()">
+      Copy number
+    </button>
+  </div>
+
+  <a href="/home" class="btn">
+    ← Back to Main Menu
+  </a>
+  <p class="security-note">
+    Never share this number with anyone.
+  </p>
+</div>
+<script>
+function copyAdminNo(){
+  const adminNo = "{{ admin_no }}";
+  navigator.clipboard.writeText(adminNo);
+  alert("Admin Number copied!");
+}
+</script>
+{% endblock %}

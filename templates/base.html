@@ -1,0 +1,58 @@
+{% from "ui.html" import icon, flashes, tiles with context %}
+{% set at_home = request.endpoint in ('welcome','main_menu') %}
+{% set admin = 'admin' in session and (request.path.startswith('/admin') or 'account' not in session) %}
+{% set dashboard_path = '/admin_dashboard' if admin else '/dashboard' if 'account' in session else '' %}
+<!doctype html>
+<html lang="en-PK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block head %}{% endblock %}
+  <title>{% block title %}{{request.endpoint|replace('_',' ')|title}}{% endblock %} · Pak Bank</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/bank.css">
+  <script defer src="/static/bank.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="brand" href="/"><img width="42" height="40" alt="" src="/static/mark.svg">Pak Bank</a>
+      <nav id="nav" aria-label="Main">
+        {% for label, url, active in [
+          ('Home','/',at_home), ('Services','/#services',false),
+          ('About us','/about_bank',request.path=='/about_bank'), ('FAQs','/faq',request.path=='/faq')
+        ] %}
+          <a href="{{url}}" {% if active %}aria-current="page"{% endif %}>{{label}}</a>
+        {% endfor %}
+        <a class="compact" href="/help">Help & support</a>
+        {% if dashboard_path %}<a class="compact" href="/logout">Log out</a>{% endif %}
+      </nav>
+      <div class="tools">
+        <a href="/help" class="help">{{icon('headset')}} Help & support</a>
+        {% if dashboard_path %}
+          {% if request.path == dashboard_path %}
+          <a class="btn outline small" href="/logout">{{icon('log-out')}} Log out</a>
+          {% else %}
+          <a class="btn outline small" href="{{ dashboard_path }}">Dashboard</a>
+          {% endif %}
+        {% elif request.endpoint in ('admin_login','change_admin') %}
+          <a class="btn outline small" href="/user_login">{{icon('user-round')}} User login</a>
+        {% else %}
+          <a class="btn outline small" href="/admin_login">{{icon('shield-check')}} Admin login</a>
+        {% endif %}
+        <button class="compact bare" aria-label="Menu" aria-expanded="false" aria-controls="nav" id="menu">{{icon('menu')}}</button>
+      </div>
+    </div>
+  </header>
+  <main class="{{'landing' if at_home else 'wrap page'}}">
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <span>© 2026 Pak Bank · Pakistan</span>
+      <a href="/privacy">Privacy</a><a href="/security">Security</a>
+      <a href="/developers">Developers</a><a href="/admin/change_admin">Change admin</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+    <div class="main-container">
+
+        <div class="form-container">
+            <div class="header">
+                <h1>Apply for Debit Card</h1>
+                <p>Choose a simulated PayPak or Visa card. Fees and limits are in Pakistani rupees.</p>
+            </div>
+            <form method="POST" action="/apply_debit_card">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="variant">Select Card Variant</label>
+                    <select name="variant" id="variant" required>
+                        <option value="">-- Select Card Type --</option>
+                        {% for name, terms in CARD_DETAILS.items() %}
+                        <option value="{{ name }}">{{ name }} · {{ terms.charge|pkr(0) }} fee · {{ terms.limit|pkr(0) }} daily</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="mpin">Enter MPIN</label>
+                    <input type="password"
+                           name="mpin"
+                           id="mpin"
+                           maxlength="6"
+                           placeholder="Enter 6-digit MPIN"
+                           required>
+                </div>
+                <button type="submit" class="btn submit-btn">
+                     Apply Now
+                </button>
+            </form>
+        </div>
+
+        <div class="preview-container">
+            <div class="preview-title">Live Card Preview</div>
+            <div class="debit-card">
+                <strong id="cardLogo">PayPak</strong>
+                <div class="card-content">
+                    <div class="bank-name">PAK BANK</div>
+                    <div class="card-number">XXXX XXXX XXXX 4242</div>
+                    <div class="card-bottom">
+                        <div class="card-holder">YOUR NAME</div>
+                        <div class="expiry">
+                            VALID THRU<br>
+                            <span>12/29</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message" id="messageBox"></div>
+    <script>
+        // Logo Switcher
+        const variantSelect = document.getElementById('variant');
+        const cardLogo = document.getElementById('cardLogo');
+        variantSelect.addEventListener('change', function() {
+            cardLogo.textContent = this.value.split(' ')[0] || 'PayPak';
+        });
+    </script>
+{% endblock %}

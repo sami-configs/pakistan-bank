@@ -1,0 +1,13 @@
+.env*
+*.env
+.venv/
+.local/
+.vercel/
+node_modules/
+__pycache__/
+*.pyc
+instance/
+*.db
+*.db-*
+*.sqlite*
+*.log

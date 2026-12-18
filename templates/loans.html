@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<h2 class="title">Loan Requests</h2>
+<div class="table-container">
+<table class="loan-table">
+<thead>
+<tr>
+<th>Loan ID</th>
+<th>Account</th>
+<th>Amount</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+{% for loan in loans %}
+<tr>
+<td>#{{loan[0]}}</td>
+<td>{{loan[1]}}</td>
+<td class="amount">{{ loan[2]|pkr }}</td>
+<td class="date">{{ loan[3]|local_date }}</td>
+<td>
+<a class="btn approve" href="/approve_loan/{{loan[0]}}">
+✔ Approve
+</a>
+<a class="btn reject" href="/admin/reject_loan/{{loan[0]}}">
+✖ Reject
+</a>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="5">No records yet.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<a href="/admin_dashboard" class="back-btn">← Back to Dashboard</a>
+{% endblock %}

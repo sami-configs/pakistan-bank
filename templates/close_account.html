@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="page-container">
+<div class="card">
+<h2 class="title">Close Bank Account</h2>
+<p class="warning">
+To close your account, your balance must be PKR 0 and you must have no active loans.
+</p>
+<form method="POST" class="form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-group">
+<label for="mpin">Enter MPIN</label>
+<div class="input-wrapper">
+<input id="mpin"
+type="password"
+name="mpin"
+placeholder="Enter your MPIN"
+required
+autocomplete="off"
+>
+<button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+</div>
+</div>
+<button type="submit" class="btn close-btn">
+Close Account
+</button>
+</form>
+<div class="back-section">
+<a href="/dashboard" class="back-btn">
+Back to Dashboard
+</a>
+</div>
+</div>
+</div>
+{% endblock %}

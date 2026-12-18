@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="eyebrow">Personal banking · Pakistan</div>
+<h1>Welcome, {{ name }}</h1>
+{{flashes()}}
+<div class="overview">
+  <section class="balance-panel">
+    <p>Account balance</p>
+    <div class="balance-line">
+      <span id="amount" hidden>{{ balance|pkr }}</span>
+      <span id="masked">••••••••</span>
+      <button class="bare" id="toggleBalance" aria-label="Show balance" aria-pressed="false">{{icon('eye')}}</button>
+    </div>
+    <p>Account number &nbsp; {{acc_no}}</p>
+  </section>
+  <section class="panel debit" id="debit">
+    <h2>Debit card</h2>
+    {% if has_card %}
+      <p>{{network}} •••• {{card_last4}} &nbsp; / &nbsp; Expires {{expiry}}</p>
+      <a class="btn small" href="/view_card_secure">View card details {{icon('arrow-right')}}</a>
+    {% elif card_status=='Applied for Debit Card' %}
+      <p>Your application is awaiting approval.</p>
+    {% elif card_status=='Rejected' %}
+      <p>Your request was declined. You can reapply 24 hours after the decision.</p>
+    {% else %}
+      <p>You don’t have a debit card yet.</p>
+      <a href="/apply_debit_card" class="btn small">{{icon('credit-card')}} Apply for a card</a>
+    {% endif %}
+  </section>
+</div>
+<h2>Banking services</h2>
+{{tiles([('Deposit','/deposit','arrow-down-left'),('Withdraw','/withdraw','arrow-up-right'),
+  ('Transfer','/transfer','arrow-left-right'),('Apply for a loan','/apply_loan','hand-coins'),
+  ('Passbook','/passbook','book-open'),('Mini statement','/mini_statement','receipt-text'),
+  ('Loan status','/loan_status','file-text'),('Change MPIN','/change_mpin','key-round')])}}
+<a class="back-btn negative" href="/close_account">Close account</a>
+<script>
+  const toggle = document.getElementById('toggleBalance');
+  const amount = document.getElementById('amount');
+  toggle.addEventListener('click', () => {
+    amount.hidden = !amount.hidden;
+    document.getElementById('masked').hidden = !amount.hidden;
+    toggle.setAttribute('aria-pressed', String(!amount.hidden));
+    toggle.querySelector('use').setAttribute('href','/static/icons.svg#' + (amount.hidden ? 'eye' : 'eye-off'));
+  });
+</script>
+{% endblock %}

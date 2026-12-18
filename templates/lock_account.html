@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="page-container">
+<h2 class="title">Lock / Unlock Account</h2>
+<div class="form-container">
+<form method="POST" class="lock-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-group">
+<label for="account">Account Number</label>
+<input
+type="text"
+name="account"
+id="account"
+placeholder="Enter Account Number"
+required
+autocomplete="off"
+oninput="getAccountName()"
+>
+<p id="account_name" class="account-info"></p>
+</div>
+<div class="buttons">
+<button type="submit" class="btn lock-btn" name="action" value="lock">
+🔒 Lock
+</button>
+<button type="submit" class="btn unlock-btn" name="action" value="unlock">
+🔓 Unlock
+</button>
+</div>
+</form>
+</div>
+<div class="back-section">
+<a href="/admin_dashboard" class="back-btn">
+Back to Dashboard
+</a>
+</div>
+</div>
+<script>
+function getAccountName(){
+const acc=document.getElementById("account").value.trim();
+const nameBox=document.getElementById("account_name");
+nameBox.className="account-info";
+nameBox.textContent="";
+if(acc.length<4){
+return;
+}
+fetch(`/get_account/${acc}`)
+.then(response=>response.json())
+.then(data=>{
+if(data.status==="closed"){
+nameBox.textContent="This account cannot be locked or unlocked because it is already closed.";
+nameBox.className="account-info invalid";
+}
+else if(data.name==="Account not found"){
+nameBox.textContent="Invalid Account Number";
+nameBox.className="account-info invalid";
+}
+else{
+nameBox.textContent=`Account Holder: ${data.name}`;
+nameBox.className="account-info valid";
+}
+})
+.catch(()=>{
+nameBox.textContent="Error checking account";
+nameBox.className="account-info invalid";
+});
+}
+</script>
+{% endblock %}

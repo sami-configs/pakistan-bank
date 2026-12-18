@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="overlay" id="overlay">
+    <div class="spinner"></div>
+    <span id="overlay-msg">Processing...</span>
+</div>
+<div class="container">
+    <div class="header">
+        <h1>
+
+            {% if page_type == 'approved' %}
+                Approved Cards
+            {% elif page_type == 'rejected' %}
+                Rejected Cards
+            {% else %}
+                Debit Card Requests
+            {% endif %}
+        </h1>
+        <a href="/admin_dashboard" class="back-btn">
+             Back to Admin Dashboard
+        </a>
+    </div>
+    <div class="table-container">
+        {% if requests %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Account No</th>
+                    <th>Name</th>
+                    <th>Balance</th>
+                    <th>Account Created</th>
+                    <th>Variant</th>
+                    <th>AMC</th>
+                    <th>Withdraw Limit</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in requests %}
+                <tr id="row-{{ r.request_id }}">
+                    <td><strong>{{ r.account_number }}</strong></td>
+                    <td>{{ r.full_name }}</td>
+                    <td>{{ r.balance|pkr }}</td>
+                    <td>{{ r.account_created|local_date }}</td>
+                    <td class="variant">{{ r.variant|local_card }}</td>
+                    <td>{{ r.amc|pkr }}</td>
+                    <td>{{ r.withdraw_limit|pkr }}</td>
+
+                    <td>
+                        {% if page_type == 'pending' %}
+
+                            <form method="POST"
+                                  action="/admin/approve_card/{{ r.request_id }}"
+                                  style="display:inline;"
+                                  onsubmit="handleAction(event, 'approve', '{{ r.request_id }}')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                        class="btn action-btn approve"
+                                        id="approve-btn-{{ r.request_id }}">
+                                     Approve
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="/admin/reject_card/{{ r.request_id }}"
+                                  style="display:inline;"
+                                  onsubmit="handleAction(event, 'reject', '{{ r.request_id }}')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                        class="btn action-btn reject"
+                                        id="reject-btn-{{ r.request_id }}">
+                                     Reject
+                                </button>
+                            </form>
+                        {% elif page_type == 'approved' %}
+
+                            <span class="status-approved">
+                                 Approved
+                            </span>
+                        {% elif page_type == 'rejected' %}
+
+                            <span class="status-rejected">
+                                 Rejected
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="no-data">
+
+            {% if page_type == 'approved' %}
+                <p>No approved debit card requests yet.</p>
+            {% elif page_type == 'rejected' %}
+                <p>No rejected debit card requests yet.</p>
+            {% else %}
+                <p>No pending debit card requests at the moment.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+<script>
+    function handleAction(event, actionType, requestId) {
+        const approveBtn = document.getElementById('approve-btn-' + requestId);
+        const rejectBtn  = document.getElementById('reject-btn-'  + requestId);
+        // Disable both buttons to prevent double submit
+        if (approveBtn) approveBtn.disabled = true;
+        if (rejectBtn)  rejectBtn.disabled  = true;
+        // Show loading overlay
+        const overlay = document.getElementById('overlay');
+        const msg     = document.getElementById('overlay-msg');
+        if (actionType === 'approve') {
+            msg.textContent = 'Approving card request...';
+        } else {
+            msg.textContent = 'Rejecting card request...';
+        }
+        overlay.classList.add('show');
+        // Do NOT call event.preventDefault() — let the form submit normally
+    }
+</script>
+{% endblock %}

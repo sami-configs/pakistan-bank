@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<h2>All Bank Transactions</h2>
+{% if txns %}
+    <div class="table-container"><table class="transactions-table">
+        <thead>
+            <tr>
+                <th>Account Holder</th>
+                <th>Account Number</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Date & Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in txns %}
+            <tr class="transaction-row">
+                <td>{{ t[0] }} {{ t[1] }}</td>
+                <td>{{ t[2] }}</td>
+                <td class="type-{{ t[3]|lower }}">{{ t[3] }}</td>
+                <td class="amount {% if t[3]|lower in ['credit','deposit','loan credit','transfer received'] %}positive{% else %}negative{% endif %}">
+                    {{ t[4]|pkr }}
+                </td>
+                <td>{{ t[5]|local_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+{% else %}
+    <div class="empty-state">
+        <p>No transactions recorded yet.</p>
+    </div>
+{% endif %}
+<a href="/admin_dashboard" class="back-link">← Back to Dashboard</a>
+{% endblock %}

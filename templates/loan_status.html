@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<h2 class="title">Loan Status</h2>
+<div class="table-container">
+<table>
+<tr>
+<th>Loan ID</th>
+<th>Amount</th>
+<th>Interest Rate</th>
+<th>Status</th>
+</tr>
+{% for loan in loans %}
+<tr>
+<td>{{loan[0]}}</td>
+<td>{{ loan[1]|pkr }}</td>
+<td>{{loan[2]}}%</td>
+<td class="
+{% if loan[3]=='Approved' %}
+approved
+{% elif loan[3]=='Rejected' %}
+rejected
+{% else %}
+pending
+{% endif %}
+">
+{{loan[3]}}
+</td>
+</tr>
+{% else %}
+<tr><td colspan="5">No records yet.</td></tr>
+{% endfor %}
+</table>
+<a href="/dashboard" class="back">← Back to Dashboard</a>
+</div>
+{% endblock %}

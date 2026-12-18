@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}About Pak Bank{% endblock %}
+{% block content %}
+<article class="panel article">
+  <div class="eyebrow">Pak Bank</div>
+  <h1>About Pak Bank</h1>
+  <p>Pak Bank is an educational banking simulation for Pakistan from <a href="/developers">{{ developer_name }}</a>. You can explore customer and administrator workflows using Pakistani rupees (PKR).</p>
+  <h2>For account holders</h2>
+  <p>Open a savings or current account, make deposits, send money to another account and review your recent activity. You can also request a debit card or track a loan application.</p>
+  <h2>For administrators</h2>
+  <p>Review applications, manage account access and track deposits and withdrawals across the bank.</p>
+  <div class="info-box">Use sample details in this simulation. No real money is transferred.</div>
+  <a class="btn" href="/#services">Explore services {{icon('arrow-right')}}</a>
+</article>
+{% endblock %}

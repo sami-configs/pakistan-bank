@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="passbook-container">
+    <h2 class="title">Bank Passbook</h2>
+    <div class="passbook-card">
+        <h3>Account Information</h3>
+        <table class="passbook-table">
+            <tr>
+                <td><strong>Account Number</strong></td>
+                <td>{{ data[0] }}</td>
+            </tr>
+            <tr>
+                <td><strong>CIF Number</strong></td>
+                <td>{{ data[1] }}</td>
+            </tr>
+            <tr>
+                <td><strong>Account Holder</strong></td>
+                <td>{{ data[2] }} {{ data[3] }}</td>
+            </tr>
+            <tr>
+                <td><strong>Father's Name</strong></td>
+                <td>{{ data[4] }}</td>
+            </tr>
+            <tr>
+                <td><strong>Date of Birth</strong></td>
+                <td>{{ data[5]|local_date }}</td>
+            </tr>
+            <tr>
+                <td><strong>Address</strong></td>
+                <td>{{ data[6] }}</td>
+            </tr>
+            <tr>
+                <td><strong>Mobile Number</strong></td>
+                <td>{{ data[7]|display_mobile }}</td>
+            </tr>
+            <tr>
+                <td><strong>Nominee</strong></td>
+                <td>{{ data[8] }} <span class="nominee-relation">({{ data[9] }})</span></td>
+            </tr>
+            <tr class="balance-row">
+                <td><strong>Current Balance</strong></td>
+                <td>{{ data[10]|pkr }}</td>
+            </tr>
+            <tr>
+                <td><strong>Account Created On</strong></td>
+                <td>{{ data[11]|local_date }}</td>
+            </tr>
+        </table>
+    </div>
+    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+</div>
+{% endblock %}

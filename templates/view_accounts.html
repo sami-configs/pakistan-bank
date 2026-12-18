@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<h2>All Accounts</h2>
+{% if accounts %}
+    <div class="table-container"><table class="accounts-table">
+        <thead>
+            <tr>
+                <th>Account Number</th>
+                <th>Name</th>
+                <th>Balance</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for acc in accounts %}
+            <tr>
+                <td>{{ acc[0] }}</td>
+                <td>{{ acc[1] }} {{ acc[2] }}</td>
+                <td class="balance">{{ acc[3]|pkr }}</td>
+                <td class="status status-{{ acc[4]|lower }}">{{ acc[4] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+{% else %}
+    <div class="empty-state">
+        <p>No accounts found in the system.</p>
+    </div>
+{% endif %}
+<a href="/admin_dashboard" class="back-link">← Back to Dashboard</a>
+{% endblock %}

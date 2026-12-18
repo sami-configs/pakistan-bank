@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Open an account{% endblock %}
+{% block content %}
+{% if success %}
+<section class="panel narrow">
+  {{icon('circle-check')}}
+  <h1>Account created</h1>
+  <p>Account number <strong>{{account_number}}</strong></p>
+  <p>CIF number <strong>{{cif_number}}</strong></p>
+  <p>Keep these numbers private. Save them before leaving this page.</p>
+  <a class="btn" href="/user_login">User login {{icon('arrow-right')}}</a>
+</section>
+{% else %}
+<section class="registration panel">
+  <div class="eyebrow">Personal banking</div>
+  <h1>Open an account</h1>
+  <p>This is a simulation. Use fictional details, a test PIN and an email you control. You must be at least 18.</p>
+  {{flashes()}}
+  {% if email_unavailable %}<div class="alert">Email verification is unavailable. The administrator needs to configure SMTP before you can submit this form.</div>{% endif %}
+  <form method="post" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset>
+      <legend>Personal information</legend>
+      <label>First name<input name="first_name" required autocomplete="given-name"></label>
+      <label>Last name (optional)<input name="last_name" autocomplete="family-name"></label>
+      <label>Father’s name<input name="father_name" required></label>
+      <label>Date of birth<input name="dob" type="date" required></label>
+      <label>Email address<input name="email" type="email" required placeholder="name@example.com" autocomplete="email"></label>
+      <label>Mobile number (Pakistan)<input name="mobile" type="tel" required maxlength="18" pattern="(?:0|\+92)[ \-]?3[0-9]{2}[ \-]?[0-9]{7}" title="Use 03XX XXXXXXX or +92 3XX XXXXXXX" placeholder="0300 1234567 or +92 300 1234567"></label>
+      <label class="full">Residential address<input name="address" required placeholder="House, street, area, city, province or territory and postal code"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Nominee information</legend>
+      <label>Full name<input name="nominee_name" required></label>
+      <label>Relationship<input name="nominee_relation" required placeholder="e.g. Father, spouse or child"></label>
+      <label>Mobile number (Pakistan)<input name="nominee_mobile" type="tel" required maxlength="18" pattern="(?:0|\+92)[ \-]?3[0-9]{2}[ \-]?[0-9]{7}" title="Use 03XX XXXXXXX or +92 3XX XXXXXXX" placeholder="0300 1234567 or +92 300 1234567"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Account details</legend>
+      <label>Account type<select name="account_type" required>
+        <option value="">Select an account</option>
+        <option value="1">Savings account (PKR)</option>
+        <option value="2">Current account (PKR)</option>
+      </select></label>
+      <div>
+        <label for="mpin">Create MPIN</label>
+        <div class="input-wrapper">
+          <input type="password" id="mpin" name="mpin" inputmode="numeric" required pattern="[0-9]{6}" maxlength="6" placeholder="6 digits" autocomplete="new-password">
+          <button type="button" class="bare reveal" data-reveal="mpin" aria-label="Show MPIN" aria-pressed="false">{{icon('eye')}}</button>
+        </div>
+      </div>
+    </fieldset>
+    <button class="btn" type="submit" {% if email_unavailable %}disabled{% endif %}>Continue to verification {{icon('arrow-right')}}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

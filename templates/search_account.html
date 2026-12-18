@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="search-container">
+<h3 class="title">Search Account</h3>
+<form method="POST" class="search-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-group">
+<label for="account">Account Number</label>
+<input id="account"
+type="text"
+name="account"
+placeholder="Enter account number"
+required
+autocomplete="off"
+>
+</div>
+<button class="btn btn-search">Search Account</button>
+</form>
+{% if error %}
+<div class="alert alert-error">
+{{ error }}
+</div>
+{% endif %}
+{% if account %}
+<div class="result-card">
+<h4>Account Found</h4>
+<table class="result-table">
+<tr>
+<th>Account Number</th>
+<td>{{ account[0] }}</td>
+</tr>
+<tr>
+<th>Full Name</th>
+<td>{{ account[1] }} {{ account[2] }}</td>
+</tr>
+<tr>
+<th>CIF Number</th>
+<td>{{ account[5] }}</td>
+</tr>
+<tr>
+<th>Father Name</th>
+<td>{{ account[7] }}</td>
+</tr>
+<tr>
+<th>Account Created</th>
+<td>{{ account[6]|local_date }}</td>
+</tr>
+<tr>
+<th>Balance</th>
+<td class="balance">{{ account[3]|pkr }}</td>
+</tr>
+<tr>
+<th>Status</th>
+<td>
+<span class="badge badge-{{ account[4]|lower }}">
+{{ account[4] }}
+</span>
+</td>
+<tr>
+<th>Loan Status</th>
+<td>
+{% if loan_status == "Loan Active" %}
+<span class="badge badge-loan">Loan Active</span>
+{% else %}
+<span class="badge badge-clear">No Loan</span>
+{% endif %}
+</td>
+</tr>
+</table>
+</div>
+{% endif %}
+<div class="back-section">
+<a href="/admin_dashboard" class="back-btn">
+Back to Admin Dashboard
+</a>
+</div>
+</div>
+{% endblock %}

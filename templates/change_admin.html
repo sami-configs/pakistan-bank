@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="panel narrow">
+  <h2>Change Admin</h2>
+
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="old_username">Old Username</label>
+    <div class="input-box">
+      <input id="old_username" type="text" name="old_username" required>
+    </div>
+    <label for="old_password">Old Password</label>
+    <div class="input-box">
+      <input type="password" id="old_password" name="old_password" required>
+      <button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+    </div>
+    <label for="admin_no">Admin Secret Number</label>
+    <div class="input-box">
+      <input type="password" id="admin_no" name="admin_no" required>
+      <button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+    </div>
+    <label for="new_username">New Username</label>
+    <div class="input-box">
+      <input id="new_username" type="text" name="new_username" required>
+    </div>
+    <label for="new_password">New Password</label>
+    <div class="input-box">
+      <input type="password" id="new_password" name="new_password" required>
+      <button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+    </div>
+    <button type="submit" class="btn submit-btn">
+       Change Admin
+    </button>
+  </form>
+  <div class="back">
+    <a href="/admin_login">← Admin login</a>
+  </div>
+</div>
+{% endblock %}

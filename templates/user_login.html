@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set staff = request.endpoint == "admin_login" %}
+{% set heading = "Admin login" if staff else "User login" %}
+{% block title %}{{heading}}{% endblock %}
+{% block content %}
+<section class="login">
+  <div class="scene"><img src="/static/lahore.png" alt=""></div>
+  <div class="credentials">
+    <div class="eyebrow">{{ 'Administration' if staff else 'Personal banking' }}</div>
+    <h1>{{heading}}</h1>
+    {{flashes()}}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="identity">{{ 'Username' if staff else 'Account number' }}</label>
+      <input id="identity" name="{{'username' if staff else 'account'}}" placeholder="{{'Enter your username' if staff else 'Enter your account number'}}" autocomplete="username" required>
+      <label for="secret">{{ 'Password' if staff else 'MPIN' }}</label>
+      <div class="input-wrapper">
+        <input id="secret" type="password" name="{{'password' if staff else 'mpin'}}" required autocomplete="current-password"
+          {% if staff %}placeholder="Enter your password"{% else %}inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter your 6-digit MPIN"{% endif %}>
+        <button type="button" class="bare reveal" data-reveal="secret" aria-label="Show {{'password' if staff else 'MPIN'}}" aria-pressed="false">{{icon('eye')}}</button>
+      </div>
+      <button class="btn submit-btn" type="submit">Log in {{icon('arrow-right')}}</button>
+    </form>
+    {% if staff %}<a href="/admin/change_admin">Change admin credentials</a>
+    {% else %}<p>New to Pak Bank? <a href="/create_account">Open an account</a></p>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{name}}"/></svg>
+{%- endmacro %}
+
+{% macro flashes() %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div role="alert" class="alert alert-{{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endmacro %}
+
+{% macro tiles(items) %}
+<div class="tiles">
+  {% for title, path, symbol in items %}
+    <a class="tile" href="{{path}}"><span class="badge">{{ icon(symbol) }}</span>{{title}}{{ icon('arrow-up-right') }}</a>
+  {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="eyebrow">Bank administration</div>
+<h1>Admin dashboard</h1>
+{{flashes()}}
+<h2>Accounts</h2>
+{{tiles([('Search accounts','/admin/search_account','search'),('All accounts','/admin/accounts','users-round'),
+ ('Transactions','/admin/transactions','receipt-text'),('Lock or unlock','/admin/lock_account','lock-keyhole')])}}
+<h2>Applications</h2>
+{{tiles([('Loan requests','/admin/loans','hand-coins'),('Approved loans','/admin/approved_loans','circle-check'),
+ ('Rejected loans','/admin/rejected_loans','circle-x'),('Bank statistics','/admin/statistics','chart-no-axes-combined'),
+ ('Card requests','/admin/card_requests','credit-card'),('Approved cards','/admin/approved_cards','circle-check'),
+ ('Rejected cards','/admin/rejected_cards','circle-x'),('Change admin','/admin/change_admin','key-round')])}}
+{% endblock %}

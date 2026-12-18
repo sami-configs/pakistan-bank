@@ -1,0 +1,11 @@
+bankprivacy.env
+*.env
+.env*
+.local
+.venv
+node_modules
+*.db*
+*.sqlite*
+__pycache__
+*.log
+tests

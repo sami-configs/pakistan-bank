@@ -1,0 +1,4 @@
+{% extends "verify_otp.html" %}
+{% set card_access = true %}
+{% set expiry = session.get('card_otp_expiry') %}
+{% set resend = '/view_card_secure' %}

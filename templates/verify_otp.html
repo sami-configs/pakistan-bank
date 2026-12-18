@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set expires = expiry|default(session.get('otp_expiry')) %}
+{% set resend_url = resend|default('/resend_otp' if request.endpoint=='verify_create_otp' else '') %}
+{% block title %}Email verification{% endblock %}
+{% block content %}
+<div class="panel narrow">
+  <div class="eyebrow">Email verification</div>
+  <h1>{{ 'View debit card' if card_access else 'Deactivate debit card' if deactivate else 'Verify your email' }}</h1>
+  {{flashes()}}
+  <p>Enter the six-digit code sent to your registered email address.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+    {% if card_access %}
+      <label for="mpin">MPIN</label>
+      <input type="password" name="mpin" id="mpin" inputmode="numeric" maxlength="6" required>
+    {% endif %}
+    <label for="otp">One-time code</label>
+    <input type="text" name="otp" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+    <button class="btn submit-btn {{'close-btn' if deactivate}}" type="submit">{{'Confirm deactivation' if deactivate else 'Verify and continue'}}</button>
+  </form>
+  <p id="timer"></p>
+  {% if resend_url %}<a id="resend" hidden href="{{resend_url}}">Resend code</a>
+  {% else %}<a href="/dashboard">Back to dashboard</a>{% endif %}
+</div>
+<script>
+  const deadline = Date.parse({{ (expires ~ "+05:00" if expires else "")|tojson }});
+  function tick() {
+    const remaining = Math.ceil((deadline - Date.now()) / 1000);
+    const timer = document.querySelector('#timer');
+    if (remaining > 0) {
+      timer.textContent = 'Code expires in ' + Math.floor(remaining/60) + ':' + String(remaining%60).padStart(2, '0');
+      setTimeout(tick, 1000);
+    } else {
+      timer.textContent = 'This code has expired.';
+      document.querySelector('.submit-btn').disabled = true;
+      const resend = document.querySelector('#resend');
+      if (resend) resend.hidden = false;
+    }
+  }
+  tick();
+</script>
+{% endblock %}

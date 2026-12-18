@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="admin-container">
+  <h2 class="title">
+    Admin Setup
+  </h2>
+  <form method="POST" class="admin-form" id="adminSetupForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="input-group">
+      <label for="username">Username</label>
+      <div class="input-box">
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Enter Admin Username"
+          autocomplete="username"
+          required
+          minlength="4"
+          maxlength="30"
+        >
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="password">Password</label>
+      <div class="input-box">
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter Password"
+          autocomplete="new-password"
+          required
+          minlength="8"
+        >
+        <button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label for="confirm_password">Confirm Password</label>
+      <div class="input-box">
+        <input
+          type="password"
+          id="confirm_password"
+          name="confirm_password"
+          placeholder="Confirm Password"
+          autocomplete="new-password"
+          required
+          minlength="8"
+        >
+        <button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <span>Admin Secret Number will be generated automatically after successful setup.</span>
+    </div>
+
+    <button type="submit" class="btn submit-btn" id="submitBtn">
+      Create Admin Account
+    </button>
+
+    <div id="formMessage" class="form-message" style="display:none; margin-top:1rem; padding:12px; border-radius:8px;"></div>
+  </form>
+</div>
+<script>
+  // Simple client-side password match check
+  document.getElementById("adminSetupForm").addEventListener("submit", function(e) {
+    const password = document.getElementById("password").value;
+    const confirm = document.getElementById("confirm_password").value;
+    const messageDiv = document.getElementById("formMessage");
+    if (password !== confirm) {
+      e.preventDefault();
+      messageDiv.textContent = "Passwords do not match. Please check and try again.";
+      messageDiv.className = "form-message error";
+      messageDiv.style.display = "block";
+      return;
+    }
+    // Optional: you can add more checks (length, complexity) here
+  });
+</script>
+{% endblock %}

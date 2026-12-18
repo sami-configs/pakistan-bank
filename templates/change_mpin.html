@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="page-container">
+<div class="header-section">
+<h1 class="page-title">Change MPIN</h1>
+<p class="page-subtitle">
+Securely update your Mobile Banking PIN
+</p>
+</div>
+<div class="form-card">
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="form-field">
+<label for="cif" class="field-label">CIF Number</label>
+<div class="input-wrapper">
+<input id="cif"
+type="text"
+name="cif"
+placeholder="Enter CIF number"
+required
+autocomplete="off"
+>
+</div>
+</div>
+<div class="form-field">
+<label for="old_mpin" class="field-label">Current MPIN</label>
+<div class="input-wrapper password-wrapper">
+<input id="old_mpin"
+type="password"
+name="old_mpin"
+placeholder="••••"
+required
+autocomplete="off"
+>
+<button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+</div>
+</div>
+<div class="form-field">
+<label for="new_mpin" class="field-label">New MPIN</label>
+<div class="input-wrapper password-wrapper">
+<input id="new_mpin"
+type="password"
+name="new_mpin"
+placeholder="••••"
+required
+autocomplete="new-password"
+>
+<button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+</div>
+</div>
+<div class="form-field">
+<label for="confirm_mpin" class="field-label">Confirm New MPIN</label>
+<div class="input-wrapper password-wrapper">
+<input id="confirm_mpin"
+type="password"
+name="confirm_mpin"
+placeholder="••••"
+required
+autocomplete="new-password"
+>
+<button type="button" class="bare reveal" aria-label="Show value" aria-pressed="false" data-reveal>{{icon("eye")}}</button>
+</div>
+</div>
+<div class="button-group">
+<button type="submit" class="btn submit-btn">
+Update MPIN
+</button>
+<a href="/dashboard" class="back-btn">
+Back to Dashboard
+</a>
+</div>
+</form>
+</div>
+</div>
+{% endblock %}

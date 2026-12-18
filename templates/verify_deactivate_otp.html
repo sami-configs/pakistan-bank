@@ -1,0 +1,4 @@
+{% extends "verify_otp.html" %}
+{% set deactivate = true %}
+{% set expiry = session.get('deactivate_otp_expiry') %}
+{% set resend = '/resend_deactivate_otp' %}

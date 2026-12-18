@@ -1,0 +1,445 @@
+{% extends "base.html" %}
+{% block head %}<meta name="csrf-token" content="{{csrf_token()}}">{% endblock %}
+{% block content %}
+{{ flashes() }}
+<div class="eyebrow">Card management</div>
+<h1>Your debit card</h1>
+<section class="main-container">
+  <div>
+    <div class="debit-card" id="debitCard">
+      <div class="card-front">
+        <strong>Pak Bank</strong> &nbsp; {{variant|local_card}}
+        <div class="card-number">{{card_number|replace(' ','')|batch(4)|map('join')|join(' ')}}</div>
+        <div class="card-bottom"><span>{{full_name or name}}</span><span>{{expiry}}</span></div>
+      </div>
+      <div class="card-back">Pak Bank<div class="card-number">CVV &nbsp; {{cvv or '•••'}}</div>For use by the named cardholder only.</div>
+    </div>
+    <button class="btn small outline" onclick="flipCard()">Flip card</button>
+  </div>
+  <div>
+    <p>Verify each change with your MPIN and an email code.</p>
+    {% for action,label in [('cvv','View CVV'),('atm_pin','Set or change ATM PIN'),('pos_limit','Change POS limit'),('spending','Spending limits'),('replace','Replace card'),('block','Block card permanently')] %}
+      <button class="bare card-action {{'negative' if action=='block'}}" onclick="openModal('{{action}}')">{{label}}{{icon('chevron-right')}}</button>
+    {% endfor %}
+  </div>
+</section>
+<dialog id="verifyModal" aria-label="Card verification" onclick="handleBackdropClick(event)">
+    <div class="modal-content" id="modalBox">
+
+        <div role="alert" id="sendError" class="negative"></div>
+        <div id="actionBadge" class="action-badge"></div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step-dot active" id="step1dot">1</div>
+            <div class="step-line" id="stepLine"></div>
+            <div class="step-dot inactive" id="step2dot">2</div>
+        </div>
+
+        <!-- ===== STEP 1 ===== -->
+        <div id="step1Panel">
+            <h2 id="modalTitle">Verification</h2>
+            <p id="modalSubtitle"></p>
+
+            <!-- ATM PIN FIELDS -->
+            <div id="atmPinFields" class="extra-fields">
+                <div>
+                    <label for="newPinInput">New 4-Digit ATM PIN</label>
+                    <input type="password" id="newPinInput" maxlength="4" placeholder="Enter new PIN"
+                          >
+                </div>
+                <div>
+                    <label for="oldPinInput">
+                        Current ATM PIN
+                        <span>(leave blank if setting for first time)</span>
+                    </label>
+                    <input type="password" id="oldPinInput" maxlength="4" placeholder="Current PIN (if exists)"
+                          >
+                </div>
+            </div>
+
+            <!-- POS LIMIT FIELDS -->
+            <div id="posLimitFields" class="extra-fields">
+                <div>
+                    <label for="posLimitInput">New POS Limit (PKR)</label>
+                    <input type="number" id="posLimitInput" min="0" placeholder="e.g. 25000"
+                          >
+                    <p>Enter 0 to disable POS transactions</p>
+                </div>
+            </div>
+
+            <!-- BLOCK WARNING -->
+            <div id="blockWarning" class="extra-fields">
+                <div>
+                    <div>
+
+                        <div>
+                            <p>Permanent Action Warning</p>
+                            <p>
+                                This will permanently block your card. You will need to request
+                                a new card from the bank. This action cannot be undone.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GENERIC INFO (CVV / Spending / Replace) -->
+            <div id="genericInfo" class="extra-fields">
+                <div id="genericInfoBox">
+                    <p id="genericInfoText"></p>
+                </div>
+            </div>
+
+            <div>
+                <button class="btn small outline" onclick="closeModal()"
+                       >
+                    Cancel
+                </button>
+                <button class="btn small" onclick="goToVerifyStep()"
+                       >
+                    Next
+                </button>
+            </div>
+        </div>
+
+        <!-- ===== STEP 2 ===== -->
+        <div id="step2Panel" class="hidden">
+            <h2>Verify Identity</h2>
+            <p>
+                Enter your MPIN and the OTP sent to your registered email
+            </p>
+
+            <div>
+                <p>
+
+                    OTP sent to your registered email address
+                </p>
+            </div>
+
+            <div>
+                <div>
+                    <label for="mpinInput">6-Digit MPIN</label>
+                    <input type="password" id="mpinInput" maxlength="6" placeholder="••••••"
+                          >
+                </div>
+                <div>
+                    <label>6-Digit OTP</label>
+                    <div>
+                        <input type="text" id="otpInput" maxlength="6" placeholder="Enter OTP"
+                              >
+                        <button class="btn small" onclick="resendOTP()" id="resendBtn"
+                               >
+                            Resend
+                        </button>
+                    </div>
+                    <div>
+                        Expires in: <span id="timer">02:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <button class="btn small outline" onclick="backToStep1()"
+                       >
+                     Back
+                </button>
+                <button class="btn small" onclick="submitVerification()" id="submitBtn"
+                       >
+                    Verify & Continue
+                </button>
+            </div>
+        </div>
+
+    </div>
+</dialog>
+<script>
+const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+let currentAction = '';
+let timerInterval = null;
+let timeLeft = 120;
+
+// ── Card Flip ──────────────────────────────────────────────
+function flipCard() {
+    document.getElementById("debitCard").classList.toggle("flip");
+}
+
+// ── Open Modal ─────────────────────────────────────────────
+function openModal(action) {
+    document.querySelector("#sendError").textContent = "";
+    currentAction = action;
+    document.getElementById("verifyModal").showModal();
+    showStep1();
+    configureModal(action);
+    clearAllInputs();
+}
+
+// ── Configure modal content per action ────────────────────
+function configureModal(action) {
+    const badge    = document.getElementById("actionBadge");
+    const title    = document.getElementById("modalTitle");
+    const subtitle = document.getElementById("modalSubtitle");
+
+    // Hide all extra sections
+    ["atmPinFields","posLimitFields","blockWarning","genericInfo"].forEach(id => {
+        document.getElementById(id).classList.remove("show");
+    });
+
+    const configs = {
+        cvv: {
+            badgeLabel: "View CVV",
+            title: "View Card CVV",
+            subtitle: "You are requesting to view your debit card CVV. This is a sensitive operation.",
+            extra: "genericInfo",
+            infoText: "Your CVV is a 3-digit security code on the back of your card. It will be shown for 10 seconds only. Never share it with anyone.",
+        },
+        atm_pin: {
+            badgeLabel: "ATM PIN",
+            title: "Set / Change ATM PIN",
+            subtitle: "Enter your new 4-digit ATM PIN. If you already have a PIN, provide the current one too.",
+            extra: "atmPinFields"
+        },
+        pos_limit: {
+            badgeLabel: "POS Limit",
+            title: "Change POS Limit",
+            subtitle: "Set your card's Point-of-Sale spending limit for in-store and online purchases.",
+            extra: "posLimitFields"
+        },
+        spending: {
+            badgeLabel: "Spending Limits",
+            title: "Spending Limits",
+            subtitle: "Manage your card's daily and monthly spending limits.",
+            extra: "genericInfo",
+            infoText: "After verification you can update your daily and monthly transaction limits on the next page.",
+        },
+        replace: {
+            badgeLabel: "Replace Card",
+            title: "Replace / Re-issue Card",
+            subtitle: "Request a replacement for your existing debit card.",
+            extra: "genericInfo",
+            infoText: "A new card will be issued. Your current card will be deactivated once the new card is activated. Processing takes 5–7 working days.",
+        },
+        block: {
+            badgeLabel: "Block Card",
+            title: "Block Card Permanently",
+            subtitle: "Permanently block your debit card. This action cannot be undone.",
+            extra: "blockWarning"
+        }
+    };
+
+    const cfg = configs[action];
+    if (!cfg) return;
+
+    badge.textContent = cfg.badgeLabel;
+    title.textContent   = cfg.title;
+    subtitle.textContent = cfg.subtitle;
+
+    document.getElementById(cfg.extra).classList.add("show");
+
+    if (cfg.extra === "genericInfo" && cfg.infoText) {
+        document.getElementById("genericInfoText").textContent = cfg.infoText;
+    }
+}
+
+// ── Step Navigation ────────────────────────────────────────
+function showStep1() {
+    document.getElementById("step1Panel").classList.remove("hidden");
+    document.getElementById("step2Panel").classList.add("hidden");
+    document.getElementById("step1dot").className = "step-dot active";
+    document.getElementById("step1dot").textContent = "1";
+    document.getElementById("step2dot").className = "step-dot inactive";
+    document.getElementById("step2dot").textContent = "2";
+    document.getElementById("stepLine").className = "step-line";
+}
+
+function showStep2() {
+    document.getElementById("step1Panel").classList.add("hidden");
+    document.getElementById("step2Panel").classList.remove("hidden");
+    document.getElementById("step1dot").className = "step-dot done";
+    document.getElementById('step1dot').textContent = '✓';
+    document.getElementById("step2dot").className = "step-dot active";
+    document.getElementById("stepLine").className = "step-line done";
+}
+
+function backToStep1() {
+    showStep1();
+    if (timerInterval) clearInterval(timerInterval);
+}
+
+async function goToVerifyStep() {
+    // Validate step-1 fields
+    if (currentAction === "atm_pin") {
+        const newPin = document.getElementById("newPinInput").value.trim();
+        if (!newPin || newPin.length !== 4 || !/^\d{4}$/.test(newPin)) {
+            showToast("Please enter a valid 4-digit new PIN", true);
+            document.getElementById("newPinInput").focus();
+            return;
+        }
+    }
+    if (currentAction === "pos_limit") {
+        const limit = document.getElementById("posLimitInput").value.trim();
+        if (limit === "" || isNaN(limit) || Number(limit) < 0) {
+            showToast("Please enter a valid limit amount (0 or above)", true);
+            document.getElementById("posLimitInput").focus();
+            return;
+        }
+    }
+    if (currentAction === "block") {
+        if (!confirm("Are you absolutely sure you want to permanently block this card? This CANNOT be undone.")) {
+            return;
+        }
+    }
+
+    // Request OTP then advance
+    if (!await requestOTP(currentAction)) return;
+    showStep2();
+    resetTimer();
+}
+
+// ── OTP Request ────────────────────────────────────────────
+const OTP_ROUTES = {
+    cvv:       "/request_cvv_otp",
+    atm_pin:   "/request_atm_pin_otp",
+    pos_limit: "/request_pos_limit_otp",
+    spending:  "/request_spending_otp",
+    replace:   "/request_replace_card_otp",
+    block:     "/request_block_card_otp"
+};
+
+async function requestOTP(action) {
+    document.querySelector("#sendError").textContent = "";
+    const next = document.querySelector('[onclick="goToVerifyStep()"]');
+    next.disabled = true;
+    try {
+        const response = await fetch(OTP_ROUTES[action], {
+            method: "POST",
+            headers: { "X-CSRFToken": csrfToken }
+        });
+        if (!response.ok || response.redirected) throw new Error();
+        return document.getElementById("verifyModal").open && currentAction === action;
+    } catch {
+        document.querySelector("#sendError").textContent = "Could not send the code. Check the email settings or try again later.";
+        return false;
+    } finally {
+        next.disabled = false;
+    }
+}
+
+async function resendOTP() {
+    const btn = document.getElementById("resendBtn");
+    btn.disabled = true;
+    if (await requestOTP(currentAction)) resetTimer();
+    else btn.disabled = false;
+}
+
+function resetTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timeLeft = 120;
+    document.getElementById("resendBtn").disabled = true;
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("resendBtn").disabled = false;
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    const el = document.getElementById("timer");
+    el.textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    el.style.color = timeLeft <= 30 ? "#ef4444" : "#f59e0b";
+}
+
+// ── Close Modal ────────────────────────────────────────────
+function closeModal() {
+    document.getElementById("verifyModal").close();
+    if (timerInterval) clearInterval(timerInterval);
+    clearAllInputs();
+}
+
+function handleBackdropClick(e) {
+    if (e.target.id === "verifyModal") closeModal();
+}
+
+function clearAllInputs() {
+    ["mpinInput","otpInput","newPinInput","oldPinInput","posLimitInput"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+    });
+    const submitBtn = document.getElementById("submitBtn");
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = "Verify & Continue"; }
+}
+
+// ── Submit ─────────────────────────────────────────────────
+function submitVerification() {
+    const mpin = document.getElementById("mpinInput").value.trim();
+    const otp  = document.getElementById("otpInput").value.trim();
+
+    if (!mpin || mpin.length !== 6 || !/^\d{6}$/.test(mpin)) {
+        showToast("Enter a valid 6-digit MPIN", true);
+        document.getElementById("mpinInput").focus();
+        return;
+    }
+    if (!otp || otp.length !== 6 || !/^\d{6}$/.test(otp)) {
+        showToast("Enter a valid 6-digit OTP", true);
+        document.getElementById("otpInput").focus();
+        return;
+    }
+
+    const submitBtn = document.getElementById("submitBtn");
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = 'Verifying…';
+
+    if (currentAction === "cvv") {
+        postForm("/view_cvv", { mpin, otp });
+    }
+    else if (currentAction === "atm_pin") {
+        const new_pin = document.getElementById("newPinInput").value.trim();
+        const old_pin = document.getElementById("oldPinInput").value.trim();
+        postForm("/set_atm_pin", { mpin, otp, new_pin, old_pin });
+    }
+    else if (currentAction === "pos_limit") {
+        const limit = document.getElementById("posLimitInput").value.trim();
+        postForm("/set_pos_limit", { mpin, otp, limit });
+    }
+    else if (currentAction === "spending") {
+        postForm("/spending_limits", { mpin, otp });
+    }
+    else if (currentAction === "replace") {
+        postForm("/replace_card", { mpin, otp });
+    }
+    else if (currentAction === "block") {
+        postForm("/block_card", { mpin, otp });
+    }
+}
+
+// ── POST Helper ────────────────────────────────────────────
+function postForm(url, data) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = url;
+    for (const [name, value] of Object.entries({...data, csrf_token: csrfToken})) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.append(input);
+    }
+    document.body.append(form);
+    form.submit();
+}
+
+function showToast(message) {
+    document.getElementById('sendError').textContent = message;
+}
+document.getElementById('verifyModal').addEventListener('close', () => {
+    clearInterval(timerInterval);
+    clearAllInputs();
+});
+</script>
+{% endblock %}

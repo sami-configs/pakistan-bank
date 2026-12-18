@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<h2 class="title">{{'Transaction history' if history else 'Mini statement'}}</h2>
+<div class="table-container">
+<table>
+<tr>
+<th>Transaction Type</th>
+<th>Amount</th>
+<th>Date</th>
+</tr>
+{% for r in records %}
+<tr>
+<td class="{% if r[0] in ['Deposit','Loan Credit','Transfer Received'] %}deposit{% else %}withdraw{% endif %}">
+{{r[0]}}
+</td>
+<td>{{ r[1]|pkr }}</td>
+<td>{{ r[2]|local_date }}</td>
+</tr>
+{% else %}
+<tr><td colspan="3">No records yet.</td></tr>
+{% endfor %}
+</table>
+{% if not history %}<a class="back-btn" href="/transactions">View transaction history</a> · {% endif %}<a href="/dashboard" class="back">← Back to Dashboard</a>
+</div>
+{% endblock %}

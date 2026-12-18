@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+{{ flashes() }}
+<div class="panel narrow">
+<h1>Admin Created Successfully</h1>
+<p>Your Admin Secret Number</p>
+<div class="admin-no">{{ admin_no }}</div>
+<a class="btn" href="/home">Go to home</a>
+</div>
+{% endblock %}
