@@ -81,7 +81,7 @@ def configure_storage(app, create_schema, initialize_admin):
     @app.before_request
     def ensure_schema():
         nonlocal ready
-        if ready or not os.getenv("DATABASE_URL"):
+        if ready or not os.getenv("DATABASE_URL") or not app.config.get("DEMO_READY", True):
             return
         with lock:
             if not ready:

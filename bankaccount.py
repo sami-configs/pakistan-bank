@@ -288,7 +288,7 @@ def privacy():
 @app.route("/home")
 def main_menu():
 
-    if not admin_exists():
+    if not HOSTED and not admin_exists():
         return redirect("/setup_admin")
 
     return render_template("home.html")

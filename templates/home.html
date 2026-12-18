@@ -11,7 +11,10 @@
       <h1>Banking for<br><em>Pakistan.</em></h1>
       <p>Manage your accounts, send money in PKR and apply for loans, all in one place.</p>
       <div class="actions">
-        {% if dashboard_path %}
+        {% if not config.get('DEMO_READY', true) %}
+          <a class="btn" href="#services">Explore services {{icon('arrow-right')}}</a>
+          <a class="btn outline" href="/about_bank">About Pak Bank</a>
+        {% elif dashboard_path %}
           <a class="btn" href="{{dashboard_path}}">Go to dashboard {{icon('arrow-right')}}</a>
         {% else %}
           <a class="btn" href="/user_login">User login {{icon('arrow-right')}}</a>
@@ -48,7 +51,9 @@
           <span class="badge">{{icon(symbol)}}</span>
           <h2 id="{{symbol}}-name">{{name}}</h2>
           <p>{{description}}</p>
-          {% if path=='/create_account' or 'account' in session %}
+          {% if not config.get('DEMO_READY', true) %}
+            <p>Account services are temporarily offline.</p>
+          {% elif path=='/create_account' or 'account' in session %}
             <a class="btn" href="{{path}}">{{action}} {{icon('arrow-right')}}</a>
           {% else %}
             <a class="btn" href="/user_login?service={{symbol}}">User login {{icon('arrow-right')}}</a>

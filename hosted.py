@@ -4,7 +4,7 @@ import hashlib
 import os
 
 from cryptography.fernet import Fernet, InvalidToken
-from flask import request
+from flask import render_template, request
 from flask.sessions import SecureCookieSessionInterface
 from itsdangerous import BadSignature
 
@@ -34,15 +34,21 @@ class PrivateSession(SecureCookieSessionInterface):
 def configure_hosted(app):
     app.session_interface = PrivateSession()
     app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+    app.config["DEMO_READY"] = all(os.getenv(key) for key in (
+        "DATABASE_URL", "SECRET_KEY", "ADMIN_USERNAME", "ADMIN_PASSWORD",
+        "ADMIN_SECRET_NUMBER",
+    ))
 
     @app.before_request
     def require_configuration():
-        missing = any(not os.getenv(key) for key in (
-            "DATABASE_URL", "SECRET_KEY", "ADMIN_USERNAME", "ADMIN_PASSWORD",
-            "ADMIN_SECRET_NUMBER",
-        ))
-        if missing:
-            return "Pak Bank demo setup is incomplete.", 503
+        if app.config["DEMO_READY"]:
+            return
+        if request.endpoint in {
+            "welcome", "main_menu", "help_page", "about_bank", "developers",
+            "privacy", "security", "faq", "static", None,
+        }:
+            return
+        return render_template("unavailable.html"), 503
 
     @app.after_request
     def protect_pages(response):
